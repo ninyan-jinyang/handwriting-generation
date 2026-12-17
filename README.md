@@ -107,6 +107,26 @@ downward; **1 unit = the writer's median cap height** (estimated from the known 
 use their CSS width/height to restore aspect. Personal strokes are linearly resampled to the 10 ms grid;
 the untouched raw values are kept alongside.
 
+### Known issue in the iPad exports: replayed timestamp blocks
+
+Investigated on `Nina_all.json` (1,360 samples). In **every** sample, groups of ~4 coalesced pen events (~240 Hz)
+are written into the JSON twice in a row, bit-identical in all nine fields, so `t_ms` jumps back ~13 ms at each
+repeat (47.9% of all points are such replays). `t_ms` is **one timeline per sample**, not per stroke
+(`duration_ms` equals the last timestamp in every sample; strokes never overlap in time). The duplicates are in
+the file itself; the file cannot show whether the collection code or the export wrote them, so check the page's
+pointer-event handlers (a handler recording coalesced events twice would produce exactly this).
+
+Handling (`preprocess.personal_timestamps`, default `replay_dedup`):
+* `raw` in the cache keeps **every** original row, original order and original (decreasing) timestamps;
+  `raw_keep` marks the rows used for training.
+* A row leaves the training view only if it is an exact replay (all fields equal) of the block right before it,
+  or an exact duplicate of the previous row (equal timestamps are allowed in the file; the training view needs
+  distinct times). Anything else that goes backwards **rejects the sample** with the reason logged. `strict`
+  rejects every decrease.
+* Every prepare/inspect run logs the anomaly counts; `hw_inspect_data.py` also re-reads the JSON and verifies
+  that `raw` equals it exactly (it caught a real bug: the old resampler cut off up to 5 ms at each stroke end;
+  strokes now always end on their true last sample, so the last 10 ms step may be shorter).
+
 ## 6. Train the online model (resumable)
 
 ```bash

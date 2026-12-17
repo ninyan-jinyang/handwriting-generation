@@ -1,0 +1,60 @@
+# All relative paths are resolved against the repository root.
+paths:
+  brush_dir: data/BRUSH
+  personal_glob: data/personal/*.json
+  work: work
+  checkpoints: checkpoints
+  results: results
+  logs: logs
+seed: 1234
+preprocess:
+  step_ms: 10.0               # common time grid (BRUSH's native spacing)
+  personal_baseline: per_sample   # per_sample | writer
+  personal_timestamps: replay_dedup   # replay_dedup | strict (strict rejects any decrease)
+  brush_allow_unlabelled: false
+split: {val_fraction: 0.1, test_fraction: 0.1}
+model:
+  text_dim: 128
+  style_dim: 128
+  hidden: 400
+  layers: 2
+  mixtures: 20
+  style_hidden: 128
+train:
+  batch_size: 32
+  lr: 0.001
+  max_steps: 100000
+  val_every: 1000
+  val_batches: 20
+  log_every: 50
+  grad_clip: 5.0
+  max_points: 1600            # longer samples are skipped (and counted in the log)
+  references: [4, 12]         # reference crops per episode (min, max)
+  pointer_weight: 1.0
+  pressure_weight: 1.0
+  writer_weight: 0.1          # writer-ID auxiliary loss on the style vector
+  render_loss_weight: 0.0     # optional differentiable-renderer loss (see docs/papers.md)
+  render_loss_size: 64
+adapt:
+  lr: 0.0001
+  max_steps: 1000
+  trainable: [decoder.out, decoder.pressure, style.proj]
+offline:
+  height: 64
+  unit_px: 24
+  baseline_row: 45
+  max_width: 768
+  channels: 48
+  batch_size: 16
+  lr: 0.0002
+  max_steps: 100000
+  sample_steps: 40
+  tool: pen
+generate:
+  bias: 1.0
+  temperature: 1.0
+  max_points_per_char: 120
+  attempts: 3
+  line_chars: 40
+  num_refs: 16
+  default_gap_ms: 150.0
