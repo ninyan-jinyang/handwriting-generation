@@ -1,0 +1,10 @@
+data/BRUSH/*
+data/personal/*
+work/*
+checkpoints/*
+results/*
+logs/*
+!**/.gitkeep
+__pycache__/
+*.py[oc]
+.venv/

@@ -1,0 +1,9 @@
+# Metadata only. Scripts declare their own dependencies (PEP 723) and do not use this file to install.
+[project]
+name = "handwriting-generation"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
